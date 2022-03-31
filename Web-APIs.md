@@ -27,6 +27,38 @@ The `WebApi` extends (inherits) [`WebApiBase`](../tree/main/src/CoreEx/WebApis/W
 - Invokes the request logic and returns the corresponding [`IActionResult`](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult).
 - Handle all exceptions:
     - Where the exception implements [`IExtendedException`](../tree/main/src/CoreEx/Abstractions/IExtendedException.cs) then return `IExtendedException.ToResult()`.
-    - Where the exception implements [`IExceptionResult`](../tree/main/src/CoreEx/Abstractions/IExtendedResult.cs) then return `IExceptionResult.ToResult()`.
+    - Where the exception implements [`IExceptionResult`](../tree/main/src/CoreEx/Abstractions/IExceptionResult.cs) then return `IExceptionResult.ToResult()`.
     - Invoke the protected `OnUnhandledExceptionAsync` then return resulting `IActionResult` where not `null`.
     - Finally, invoke [`ExceptionResultExtensions.ToUnexpectedResult`](../tree/main/src/CoreEx/Abstractions/ExceptionResultExtensions.cs) to return the unhandled exception as an `IActionResult`.
+
+### Supported HTTP methods
+
+`WebApi` provides the following per HTTP method; each with varying overloads depending on need:
+
+Method | Description
+-|-
+`GetAsync` | Performs a `GET` operation. 
+`PostAsync` | Performs a `Post` operation.
+`PutAsync` | Performs a `Put` operation.
+`DeleteAsync` | Performs a `Delete` operation.
+
+### Request
+
+Where a request contains a content body that contains JSON (content-type of `application/json`) then these methods _can_ (recommended) perform the deserialization using the appropriate [`IJsonSerailizer`](../tree/main/src/CoreEx/Json/IJsonSerializer.cs). The [`WebApiRequestOptions`](../tree/main/src/CoreEx/WebApis/WebApiRequestOptions.cs) are also automatically inferred as described above.
+
+### Request
+ 
+Where a response value is returned then these methods will perform the JSON serialization, using the appropriate `IJsonSerailizer`. This is managed by the underlying [`ValueContentResult.CreateResult`](../tree/main/src/CoreEx/WebApis/ValueContentResult.cs) which additionally performs the following:
+
+Step | Description
+-|-
+[`PagingResult`](../tree/main/src/CoreEx/Entities/PagingResult.cs) headers | Where response value is [`ICollectionResult`](../tree/main/src/CoreEx/Entities/ICollectionResult.cs) then sets `PagingResult` headers and returns underlying collection (`ICollectionResult.Collection`).
+JSON serialization | Serialize the response value using the `IJsonSerailizer`. Where include or exclude fields were specified within the request query string then these will be applied (`IJsonSerializer.TryApplyFilter`) to the JSON response to limit the requested content.
+ETag generation | Checks if value implements [`IETag`](../tree/main/src/CoreEx/Entities/IETag.cs), where non-null leave as-is; otherwise, automatically [generate](../tree/main/src/CoreEx/Utility/ETagGenerator.cs) `ETag` hash.
+GET [If-Match](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/If-Match) | Where the value/generated ETag equals the request If-Match value then return an HTTP status code of `304-NotModified` with no content.
+ETag header | Set the [`ETag`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/ETag) header using either [`IETag.ETag`] or generated hash.
+Status code | Set response HTTP status code as configured.
+
+## WebApiPublish
+
+TBA.
