@@ -26,10 +26,10 @@ The `WebApi` extends (inherits) [`WebApiBase`](../tree/main/src/CoreEx/WebApis/W
 - Begins a logging scope to include the correlation identifier.
 - Invokes the request logic and returns the corresponding [`IActionResult`](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult).
 - Handle all exceptions:
-    - Where the exception implements [`IExtendedException`](../tree/main/src/CoreEx/Abstractions/IExtendedException.cs) then return `IExtendedException.ToResult()`.
-    - Where the exception implements [`IExceptionResult`](../tree/main/src/CoreEx/Abstractions/IExceptionResult.cs) then return `IExceptionResult.ToResult()`.
+    - Where the exception implements [`IExtendedException`](../tree/main/src/CoreEx/Abstractions/IExtendedException.cs) then return `IExtendedException.ToResult()`. Also, where `IExtendedException.ShouldBeLogged` is `true` then a `ILogger.LogError` will occur; some errors, such as `400-BadRequest`, need not be logged as they are not a run-time error per se.
+    - Where the exception implements [`IExceptionResult`](../tree/main/src/CoreEx/Abstractions/IExceptionResult.cs) then return `IExceptionResult.ToResult()`. Additionally, a `ILogger.LogCritical` will occur.
     - Invoke the protected `OnUnhandledExceptionAsync` then return resulting `IActionResult` where not `null`.
-    - Finally, invoke [`ExceptionResultExtensions.ToUnexpectedResult`](../tree/main/src/CoreEx/Abstractions/ExceptionResultExtensions.cs) to return the unhandled exception as an `IActionResult`.
+    - Finally, invoke [`ExceptionResultExtensions.ToUnexpectedResult`](../tree/main/src/CoreEx/Abstractions/ExceptionResultExtensions.cs) to return the unhandled exception as an `IActionResult`. Additionally, a `ILogger.LogCritical` will occur.
 
 ### Supported HTTP methods
 
