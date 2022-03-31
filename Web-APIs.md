@@ -59,6 +59,40 @@ GET [If-Match](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/If-Matc
 ETag header | Set the [`ETag`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/ETag) header using either [`IETag.ETag`] or generated hash.
 Status code | Set response HTTP status code as configured.
 
+### ASP.NET example
+
+The following demonstrates usage when creating an ASP.NET `Controller`:
+
+``` csharp
+[Route("api/employees")]
+public class EmployeeController : ControllerBase
+{
+    private readonly WebApi _webApi;
+    private readonly EmployeeService _service;
+
+    public EmployeeController(WebApi webApi, EmployeeService service)
+    {
+        _webApi = webApi;
+        _service = service;
+    }
+
+    [HttpGet("{id}")]
+    public Task<IActionResult> GetAsync(Guid id)
+        => _webApi.GetAsync(Request, _ => _service.GetEmployeeAsync(id));
+
+    [HttpPost("")]
+    public Task<IActionResult> CreateAsync()
+        => _webApi.PostAsync<Employee, Employee>(Request, r => _service.AddEmployeeAsync(r.Validate<Employee, EmployeeValidator>()));
+```
+
+### Azure HTTP-triggered Function example
+
+The following demonstrates usage when creating an Azure HTTP-triggered Function:
+
+``` csharp
+// No example yet!
+```
+
 ## WebApiPublish
 
-TBA.
+To be completed.
