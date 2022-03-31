@@ -1,1 +1,32 @@
-The _CoreEx_ [WebApis](../tree/main/src/CoreEx/WebApis) namespace provides provides extended capabilities to build Web APIs, for the likes of [ASP.NET](https://dotnet.microsoft.com/en-us/apps/aspnet/apis) or [HTTP-triggered Azure functions](https://docs.microsoft.com/en-us/azure/azure-functions/functions-bindings-http-webhook-trigger). The [WebApi](../tree/main/src/CoreEx/WebApis/WebApi.cs) and [WebApiPublisher](../tree/main/src/CoreEx/WebApis/WebApiPublisher.cs) capabilities within encapsulate the consistent handling of the HTTP request and corresponding response, whilst also providing additional capabilities that are not available out-of-the-box within the .NET runtime.
+## Introduction
+
+The _CoreEx_ [WebApis](../../tree/main/src/CoreEx/WebApis) namespace provides provides extended capabilities to build Web APIs, for the likes of [ASP.NET](https://dotnet.microsoft.com/en-us/apps/aspnet/apis) or [HTTP-triggered Azure functions](https://docs.microsoft.com/en-us/azure/azure-functions/functions-bindings-http-webhook-trigger). The [WebApi](../../tree/main/src/CoreEx/WebApis/WebApi.cs) and [WebApiPublisher](../../tree/main/src/CoreEx/WebApis/WebApiPublisher.cs) capabilities within encapsulate the consistent handling of the HTTP request and corresponding response, whilst also providing additional capabilities that are not available out-of-the-box within the .NET runtime.
+
+## Motivation
+
+To standardize, and simplify, the development of JSON-based Web APIs. The key integration patterns currently being addressed are as follows:
+
+Pattern | Description | Capability
+-|-|-
+Request-response | This represents a real-time request-response, whereby the request is immediately fulfilled (synchronous) with the response representing the result of the request. | [WebApi](#webapi)
+Fire-and-forget | This is to enable decoupled asynchronous processing, whereby the request is immediately accepted (queued internally), with a separate internal process that fulfils the request independently of the request. | [WebApiPublish](#webapipublish)
+
+## Limitations
+
+Only JSON-based Web APIs are supported. Where additional or other content types are needed then this library in its current state will not be able to enable, and these Web APIs will need to be implemented in a traditional custom manner.
+
+## WebApi
+
+The [`WebApi`](../../tree/main/src/CoreEx/WebApis/WebApi.cs) class should be leveraged as the primary means to enable Web API functionality, it provides methods for HTTP `GET`, `POST`, `PUT` and `DELETE` operations that encapsulates the execution in a standardized manner, providing alternate overloads and options to enable the desired behaviours.
+
+The `WebApi` extends (inherits) [`WebApiBase`](../../tree/main/src/CoreEx/WebApis/WebApiBase.cs) that provides the base `RunAsync` method that all other methods invoke to wrap the underlying logic, this handles the following consistently for each request:
+
+- Infers the standard [`WebApiRequestOptions`](../../tree/main/src/CoreEx/WebApis/WebApiRequestOptions.cs) from the HTTP request headers and query string (names are configurable).
+- Infers the correlation identifier from the HTTP request header (names are configurable).
+- Begins a logging scope to include the correlation identifier.
+- Invokes the request logic and returns the corresponding [`IActionResult`](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult).
+- Handle all exceptions:
+    - Where the exception implements [`IExtendedException`](../../tree/main/src/CoreEx/Abstractions/IExtendedException.cs) then return `IExtendedException.ToResult()`.
+    - Where the exception implements [`IExceptionResult`](../../tree/main/src/CoreEx/Abstractions/IExtendedResult.cs) then return `IExceptionResult.ToResult()`.
+    - Invoke the protected `OnUnhandledExceptionAsync` then return resulting `IActionResult` where not `null`.
+    - Finally, invoke [`ExceptionResultExtensions.ToUnexpectedResult`](../../tree/main/src/CoreEx/Abstractions/ExceptionResultExtensions.cs) to return the unhandled exception as an `IActionResult`.
