@@ -46,7 +46,7 @@ Method | Description
 
 Where a request contains a content body that contains JSON (content-type of `application/json`) then these methods _can_ (recommended) perform the deserialization using the appropriate [`IJsonSerailizer`](../tree/main/src/CoreEx/Json/IJsonSerializer.cs). The [`WebApiRequestOptions`](../tree/main/src/CoreEx/WebApis/WebApiRequestOptions.cs) are also automatically inferred as described above.
 
-### Request
+### Response
  
 Where a response value is returned then these methods will perform the JSON serialization, using the appropriate `IJsonSerailizer`. This is managed by the underlying [`ValueContentResult.CreateResult`](../tree/main/src/CoreEx/WebApis/ValueContentResult.cs) which additionally performs the following:
 
