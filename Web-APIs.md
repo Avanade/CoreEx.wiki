@@ -1,6 +1,6 @@
 ## Introduction
 
-The _CoreEx_ [WebApis](../../tree/main/src/CoreEx/WebApis) namespace provides provides extended capabilities to build Web APIs, for the likes of [ASP.NET](https://dotnet.microsoft.com/en-us/apps/aspnet/apis) or [HTTP-triggered Azure functions](https://docs.microsoft.com/en-us/azure/azure-functions/functions-bindings-http-webhook-trigger). The [WebApi](../../tree/main/src/CoreEx/WebApis/WebApi.cs) and [WebApiPublisher](../../tree/main/src/CoreEx/WebApis/WebApiPublisher.cs) capabilities within encapsulate the consistent handling of the HTTP request and corresponding response, whilst also providing additional capabilities that are not available out-of-the-box within the .NET runtime.
+The _CoreEx_ [WebApis](../tree/main/src/CoreEx/WebApis) namespace provides provides extended capabilities to build Web APIs, for the likes of [ASP.NET](https://dotnet.microsoft.com/en-us/apps/aspnet/apis) or [HTTP-triggered Azure functions](https://docs.microsoft.com/en-us/azure/azure-functions/functions-bindings-http-webhook-trigger). The [WebApi](../tree/main/src/CoreEx/WebApis/WebApi.cs) and [WebApiPublisher](../tree/main/src/CoreEx/WebApis/WebApiPublisher.cs) capabilities within encapsulate the consistent handling of the HTTP request and corresponding response, whilst also providing additional capabilities that are not available out-of-the-box within the .NET runtime.
 
 ## Motivation
 
@@ -17,16 +17,16 @@ Only JSON-based Web APIs are supported. Where additional or other content types 
 
 ## WebApi
 
-The [`WebApi`](../../tree/main/src/CoreEx/WebApis/WebApi.cs) class should be leveraged as the primary means to enable Web API functionality, it provides methods for HTTP `GET`, `POST`, `PUT` and `DELETE` operations that encapsulates the execution in a standardized manner, providing alternate overloads and options to enable the desired behaviours.
+The [`WebApi`](../tree/main/src/CoreEx/WebApis/WebApi.cs) class should be leveraged as the primary means to enable Web API functionality, it provides methods for HTTP `GET`, `POST`, `PUT` and `DELETE` operations that encapsulates the execution in a standardized manner, providing alternate overloads and options to enable the desired behaviours.
 
-The `WebApi` extends (inherits) [`WebApiBase`](../../tree/main/src/CoreEx/WebApis/WebApiBase.cs) that provides the base `RunAsync` method that all other methods invoke to wrap the underlying logic, this handles the following consistently for each request:
+The `WebApi` extends (inherits) [`WebApiBase`](../tree/main/src/CoreEx/WebApis/WebApiBase.cs) that provides the base `RunAsync` method that all other methods invoke to wrap the underlying logic, this handles the following consistently for each request:
 
-- Infers the standard [`WebApiRequestOptions`](../../tree/main/src/CoreEx/WebApis/WebApiRequestOptions.cs) from the HTTP request headers and query string (names are configurable).
+- Infers the standard [`WebApiRequestOptions`](../tree/main/src/CoreEx/WebApis/WebApiRequestOptions.cs) from the HTTP request headers and query string (names are configurable).
 - Infers the correlation identifier from the HTTP request header (names are configurable).
 - Begins a logging scope to include the correlation identifier.
 - Invokes the request logic and returns the corresponding [`IActionResult`](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult).
 - Handle all exceptions:
-    - Where the exception implements [`IExtendedException`](../../tree/main/src/CoreEx/Abstractions/IExtendedException.cs) then return `IExtendedException.ToResult()`.
-    - Where the exception implements [`IExceptionResult`](../../tree/main/src/CoreEx/Abstractions/IExtendedResult.cs) then return `IExceptionResult.ToResult()`.
+    - Where the exception implements [`IExtendedException`](../tree/main/src/CoreEx/Abstractions/IExtendedException.cs) then return `IExtendedException.ToResult()`.
+    - Where the exception implements [`IExceptionResult`](../tree/main/src/CoreEx/Abstractions/IExtendedResult.cs) then return `IExceptionResult.ToResult()`.
     - Invoke the protected `OnUnhandledExceptionAsync` then return resulting `IActionResult` where not `null`.
-    - Finally, invoke [`ExceptionResultExtensions.ToUnexpectedResult`](../../tree/main/src/CoreEx/Abstractions/ExceptionResultExtensions.cs) to return the unhandled exception as an `IActionResult`.
+    - Finally, invoke [`ExceptionResultExtensions.ToUnexpectedResult`](../tree/main/src/CoreEx/Abstractions/ExceptionResultExtensions.cs) to return the unhandled exception as an `IActionResult`.
