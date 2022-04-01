@@ -33,31 +33,33 @@ The `WebApi` extends (inherits) [`WebApiBase`](../tree/main/src/CoreEx/WebApis/W
 
 ### Supported HTTP methods
 
-`WebApi` provides the following per HTTP method; each with varying overloads depending on need:
+`WebApi` provides the following per HTTP method; each with varying overloads depending on need. Where a generic `Type` is specified, either `TValue` being the request content body and/or `TResult` being the response body, this signifies that `WebApi` will manage the underlying JSON serialization:
 
-Method | Description
--|-
-`GetAsync` | Performs a `GET` operation. 
-`PostAsync` | Performs a `Post` operation.
-`PutAsync` | Performs a `Put` operation.
-`DeleteAsync` | Performs a `Delete` operation.
+HTTP | Method | Description
+-|-|-
+`GET` | `GetAsync<TResult>()` | Performs a `GET` operation. 
+`POST` | `PostAsync()` <br/> `PostAsync<TValue>()` <br/> `PostAsync<TResult>()` <br/> `Post<TValue, TResult>()` | Performs a `POST` operation.
+`PUT` | `PutAsync<TValue>()` <br/> `PutAsync<TValue, TResult>()` | Performs a `PUT` operation.
+`DELETE` | `DeleteAsync()` | Performs a `DELETE` operation.
+`*` | `RunAsync()` <br/> `RunAsync<TValue>()` | Performs _any_ operation returning an `IActionResult`.
 
 ### Request
 
-Where a request contains a content body that contains JSON (content-type of `application/json`) then these methods _can_ (recommended) perform the deserialization using the appropriate [`IJsonSerailizer`](../tree/main/src/CoreEx/Json/IJsonSerializer.cs). The [`WebApiRequestOptions`](../tree/main/src/CoreEx/WebApis/WebApiRequestOptions.cs) are also automatically inferred as described above.
+Where a request contains a content body that contains JSON (content-type of `application/json`) then these methods _can_ (where the `TValue` is defined) perform the deserialization using the appropriate [`IJsonSerailizer`](../tree/main/src/CoreEx/Json/IJsonSerializer.cs). The corresponding [`WebApiRequestOptions`](../tree/main/src/CoreEx/WebApis/WebApiRequestOptions.cs) are also automatically inferred as described above.
 
 ### Response
  
-Where a response value is returned then these methods will perform the JSON serialization, using the appropriate `IJsonSerailizer`. This is managed by the underlying [`ValueContentResult.CreateResult`](../tree/main/src/CoreEx/WebApis/ValueContentResult.cs) which additionally performs the following:
+Where a `TResult` value is returned then these methods will perform the JSON serialization, using the appropriate `IJsonSerailizer`. This is managed by the underlying [`ValueContentResult.CreateResult`](../tree/main/src/CoreEx/WebApis/ValueContentResult.cs) which additionally performs the following:
 
 Step | Description
 -|-
 [`PagingResult`](../tree/main/src/CoreEx/Entities/PagingResult.cs) headers | Where response value is [`ICollectionResult`](../tree/main/src/CoreEx/Entities/ICollectionResult.cs) then sets `PagingResult` headers and returns underlying collection (`ICollectionResult.Collection`).
-JSON serialization | Serialize the response value using the `IJsonSerailizer`. Where include or exclude fields were specified within the request query string then these will be applied (`IJsonSerializer.TryApplyFilter`) to the JSON response to limit the requested content.
+JSON serialization | Serializes the `TResult` value using the `IJsonSerailizer`. Where include or exclude fields were specified within the request query string then these will be applied (`IJsonSerializer.TryApplyFilter`) to the JSON response to limit the requested content.
 `ETag` generation | Checks if value implements [`IETag`](../tree/main/src/CoreEx/Entities/IETag.cs), where non-null leave as-is; otherwise, automatically [generate](../tree/main/src/CoreEx/Utility/ETagGenerator.cs) `ETag` hash.
-`GET` [If-Match](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/If-Match) | Where the value/generated `ETag` equals the `GET` request `If-Match` value then return an HTTP status code of `304-NotModified` with no content.
-`ETag` header | Set the [`ETag`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/ETag) header using either [`IETag.ETag`] or generated hash.
-Status code | Set response HTTP status code as configured.
+`GET` [`If-Match`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/If-Match) | Where the value/generated `ETag` equals the `GET` request `If-Match` value then return an HTTP status code of `304-NotModified` with no content.
+[`ETag`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/ETag) header | Sets the HTTP `ETag` header using either [`IETag.ETag`] or generated hash.
+[Status code](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status) | Sets the response HTTP status code as configured.
+[`Location`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Location) | Sets the HTTP `Location` header where specified.
 
 ### ASP.NET example
 
