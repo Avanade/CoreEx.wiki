@@ -124,4 +124,44 @@ public class EmployeeFunction
 
 ## WebApiPublish
 
-To be completed.
+The [`WebApiPublish`](../tree/main/src/CoreEx/WebApis/WebApiPublish.cs) class should be leveraged for fire-and-forget style APIs, where the message is received, validated and then published as an event for out-of-process decoupled processing.
+
+The `WebApiPublish` extends (inherits) [`WebApiBase`](../tree/main/src/CoreEx/WebApis/WebApiBase.cs) that provides the base `RunAsync` method described [above](#WebApi). 
+
+### Supported HTTP methods
+
+A publish should be performed using an HTTP `POST` and as such this is the only HTTP method supported. The `WebApiPublish` provides the following overloads depending on need. Where a generic `Type` is specified, either `TValue` being the request content body and/or `TResult` being the response body, this signifies that `WebApi` will manage the underlying JSON serialization:
+
+HTTP | Method | Description
+-|-|-
+`POST` | `PublishAsync<TValue>()` | Publish a single message/event with `TValue` being the request content body.
+`POST` | `publishAsync<TColl, TItem>()` | Publish zero or more message/event(s) from the `TColl` collection with an item type of `TItem`.
+
+### Request
+
+A request body is mandatory and must be serialized JSON as per the specified generic types.
+
+### Response
+
+The response HTTP status code is `204-Accepted` (default) with no content.
+
+### Azure HTTP-triggered Function example
+
+The following demonstrates usage when creating an Azure HTTP-triggered Function:
+
+``` csharp
+public class HttpTriggerQueueVerificationFunction
+{
+    private readonly WebApiPublisher _webApiPublisher;
+    private readonly HrSettings _settings;
+
+    public HttpTriggerQueueVerificationFunction(WebApiPublisher webApiPublisher, HrSettings settings)
+    {
+        _webApiPublisher = webApiPublisher;
+        _settings = settings;
+    }
+
+    [FunctionName(nameof(HttpTriggerQueueVerificationFunction))]
+    public Task<IActionResult> RunAsync([HttpTrigger(AuthorizationLevel.Function, "post", Route = "employee/verify")] HttpRequest request)
+        => _webApiPublisher.PublishAsync<EmployeeVerificationRequest>(request, _settings.VerificationQueueName, p => p.ValidateAsync<EmployeeVerificationRequest, EmployeeVerificationValidator>());
+```
