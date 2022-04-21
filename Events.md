@@ -38,7 +38,7 @@ The `ReceiveAsync` which requires the [`ServiceBusReceivedMessage`](https://docs
   - Where the exception implements [`IExtendedException`](../tree/main/src/CoreEx/Abstractions/IExtendedException.cs) and `IsTransient` then log a warning and bubble the exception for the host process to manage a retry.
   - Finally, log the error and invoke `ServiceBusMessageActions.DeadLetterMessageAsync`.
 
-### Azure ServiceBusTrigger Function Example
+### Azure ServiceBus-triggered Function example
 
 The following demonstrates usage when using the [`ServiceBusTrigger`](https://docs.microsoft.com/en-us/dotnet/api/microsoft.azure.webjobs.servicebustriggerattribute) within an Azure Function:
 
